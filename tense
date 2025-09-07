@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tense Exercises by Saya Htet Zaw Htoo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --error: #ef4444;
+      --border: #1f2937;
+      --highlight: #1e293b;
+      --option: #0b1220;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% -10%, #102040, #0b1220 60%, #061224 100%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrapper {
+      max-width: 980px;
+      margin: 40px auto;
+      padding: 0 16px 120px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      margin: 0;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 18px 0 28px;
+    }
+    .btn {
+      background: linear-gradient(135deg, #0b1328, #0a1a32);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 120ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: #0e203f; }
+    .btn.secondary { background: #0b1328; opacity: 0.9; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.0));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    }
+    .q-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .q-index {
+      font-weight: 800;
+      color: #9cc8ff;
+      font-size: 14px;
+      min-width: 32px;
+    }
+    .q-text {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .options {
+      margin-top: 8px;
+      display: grid;
+      gap: 8px;
+    }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--option);
+      border: 1px solid #0f1a30;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: 120ms ease;
+    }
+    .opt:hover { background: #0f1a30; }
+    .opt input { accent-color: #3b82f6; }
+    .opt.correct { border-color: rgba(34,197,94,0.7); box-shadow: inset 0 0 0 1px rgba(34,197,94,0.35); }
+    .opt.incorrect { border-color: rgba(239,68,68,0.7); box-shadow: inset 0 0 0 1px rgba(239,68,68,0.35); }
+    .explain {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #b6c2d6;
+      background: #0a1426;
+      border: 1px dashed #20304f;
+      border-radius: 8px;
+      padding: 10px;
+      display: none;
+    }
+    .footer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(3, 6, 16, 0.75);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .footer-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .score {
+      font-weight: 700;
+      color: #93e7b0;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #0b1328;
+      border: 1px solid var(--border);
+    }
+    .hide {
+      display: none !important;
+    }
+    .hint {
+      font-size: 12px;
+      color: #8fb2ff;
+      margin-left: 4px;
+    }
+    @media (min-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <h1 class="title">Tense Exercises by Saya Htet Zaw Htoo</h1>
+      <div class="subtitle">20 multiple-choice questions • Intermediate level • Focus on 12 English tenses</div>
+      <div class="controls">
+        <button id="shuffle" class="btn">Shuffle Questions</button>
+        <button id="submit" class="btn">Submit Answers</button>
+        <button id="showExplanations" class="btn secondary">Show Explanations</button>
+        <button id="reset" class="btn secondary">Reset</button>
+      </div>
+    </div>
+
+    <div id="quiz" class="grid"></div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-inner">
+      <div class="legend">
+        <span class="pill">Target: 12 tenses (simple/continuous/perfect/perfect continuous in present, past, future)</span>
+        <span class="pill">Auto-grading with feedback</span>
+      </div>
+      <div class="score" id="score">Score: 0 / 20</div>
+    </div>
+  </div>
+
+  <script>
+    // Utility: shuffle array
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 20 questions covering the 12 tenses (plus a couple of form contrasts)
+    // Each question: { prompt, options[5], answerIndex, tense, explanation }
+    const QUESTIONS = [
+      {
+        prompt: "He usually ____ breakfast at 7 a.m.",
+        options: ["is having", "has", "had", "will have", "has had"],
+        answerIndex: 1,
+        tense: "Present Simple",
+        explanation: "Present simple for routines/habits: subject + base/3rd person -s (He has)."
+      },
+      {
+        prompt: "Listen! The birds ____ beautifully this morning.",
+        options: ["sing", "are singing", "sang", "have sung", "will be singing"],
+        answerIndex: 1,
+        tense: "Present Continuous",
+        explanation: "Present continuous for actions happening now: am/is/are + verb-ing."
+      },
+      {
+        prompt: "She ____ three reports so far this week.",
+        options: ["wrote", "has written", "writes", "is writing", "will write"],
+        answerIndex: 1,
+        tense: "Present Perfect",
+        explanation: "Present perfect for unfinished time period (this week): has/have + past participle."
+      },
+      {
+        prompt: "They ____ for two hours; let’s take a break.",
+        options: ["study", "studied", "have been studying", "had studied", "will have studied"],
+        answerIndex: 2,
+        tense: "Present Perfect Continuous",
+        explanation: "Ongoing action started in the past and continuing now: have/has been + verb-ing + duration."
+      },
+      {
+        prompt: "When I was a child, we ____ to the countryside every summer.",
+        options: ["go", "are going", "went", "have gone", "will go"],
+        answerIndex: 2,
+        tense: "Past Simple",
+        explanation: "Completed past habit with finished time (when I was a child): past simple."
+      },
+      {
+        prompt: "I ____ when the phone rang.",
+        options: ["cooked", "was cooking", "have cooked", "am cooking", "will be cooking"],
+        answerIndex: 1,
+        tense: "Past Continuous",
+        explanation: "Past action in progress interrupted by another past action: was/were + verb-ing."
+      },
+      {
+        prompt: "She couldn’t find her keys because she ____ them in the office.",
+        options: ["left", "has left", "had left", "was leaving", "will have left"],
+        answerIndex: 2,
+        tense: "Past Perfect",
+        explanation: "Earlier past action before another past reference: had + past participle."
+      },
+      {
+        prompt: "He was tired because he ____ all night.",
+        options: ["worked", "was working", "had been working", "has been working", "will have been working"],
+        answerIndex: 2,
+        tense: "Past Perfect Continuous",
+        explanation: "Duration up to a past point: had been + verb-ing."
+      },
+      {
+        prompt: "Don’t worry, I ____ you with that.",
+        options: ["help", "am helping", "will help", "have helped", "will be helping"],
+        answerIndex: 2,
+        tense: "Future Simple (will)",
+        explanation: "Spontaneous decision or promise: will + base verb."
+      },
+      {
+        prompt: "This time tomorrow, we ____ over the mountains.",
+        options: ["fly", "are flying", "will be flying", "have flown", "will have flown"],
+        answerIndex: 2,
+        tense: "Future Continuous",
+        explanation: "Action in progress at a specific future time: will be + verb-ing."
+      },
+      {
+        prompt: "By next Friday, they ____ the bridge.",
+        options: ["complete", "are completing", "will complete", "will have completed", "have completed"],
+        answerIndex: 3,
+        tense: "Future Perfect",
+        explanation: "Action finished before a future point: will have + past participle."
+      },
+      {
+        prompt: "By noon, she ____ for four hours.",
+        options: ["will work", "will be working", "will have been working", "works", "has worked"],
+        answerIndex: 2,
+        tense: "Future Perfect Continuous",
+        explanation: "Duration up to a future point: will have been + verb-ing + duration."
+      },
+      {
+        prompt: "We ____ dinner when you arrive, so please join us.",
+        options: ["have", "are having", "had", "will have", "will be having"],
+        answerIndex: 4,
+        tense: "Future Continuous",
+        explanation: "Future action in progress at another future time: will be + verb-ing."
+      },
+      {
+        prompt: "He ____ in London since 2019.",
+        options: ["lives", "is living", "has lived", "lived", "will live"],
+        answerIndex: 2,
+        tense: "Present Perfect",
+        explanation: "State continuing from past to present: has/have + past participle + since/for."
+      },
+      {
+        prompt: "At 8 p.m. yesterday, I ____ a documentary.",
+        options: ["watched", "was watching", "have watched", "am watching", "will watch"],
+        answerIndex: 1,
+        tense: "Past Continuous",
+        explanation: "Action in progress at a past time: was/were + verb-ing."
+      },
+      {
+        prompt: "Before the meeting started, the team ____ the agenda.",
+        options: ["reviewed", "had reviewed", "has reviewed", "was reviewing", "reviews"],
+        answerIndex: 1,
+        tense: "Past Perfect",
+        explanation: "Earlier past action before another past event: had + past participle."
+      },
+      {
+        prompt: "She rarely ____ coffee in the evening.",
+        options: ["drink", "drinks", "is drinking", "has drunk", "will drink"],
+        answerIndex: 1,
+        tense: "Present Simple",
+        explanation: "Present simple for habits; third-person singular takes -s."
+      },
+      {
+        prompt: "By the time you get here, I ____ the report.",
+        options: ["finish", "am finishing", "will finish", "will have finished", "have finished"],
+        answerIndex: 3,
+        tense: "Future Perfect",
+        explanation: "Completion before a future point: will have + past participle."
+      },
+      {
+        prompt: "They ____ the project all week; no wonder they’re exhausted.",
+        options: ["work", "worked", "have been working", "had worked", "will work"],
+        answerIndex: 2,
+        tense: "Present Perfect Continuous",
+        explanation: "Activity started in the past with present relevance: have/has been + verb-ing."
+      },
+      {
+        prompt: "Look at those clouds! It ____ soon.",
+        options: ["rains", "is going to rain", "will rain", "has rained", "was raining"],
+        answerIndex: 1,
+        tense: "Be going to (future)",
+        explanation: "‘Be going to’ for predictions based on present evidence."
+      }
+    ];
+
+    // Render
+    let state = {
+      questions: shuffle(QUESTIONS),
+      selected: {}, // key: index, val: optionIndex
+      submitted: false,
+      showExplanations: false
+    };
+
+    const quizEl = document.getElementById('quiz');
+    const scoreEl = document.getElementById('score');
+    const btnSubmit = document.getElementById('submit');
+    const btnShuffle = document.getElementById('shuffle');
+    const btnReset = document.getElementById('reset');
+    const btnExplain = document.getElementById('showExplanations');
+
+    function render() {
+      quizEl.innerHTML = '';
+      state.questions.forEach((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const head = document.createElement('div');
+        head.className = 'q-head';
+        const idx = document.createElement('div');
+        idx.className = 'q-index';
+        idx.textContent = `Q${i + 1}`;
+        const text = document.createElement('div');
+        text.className = 'q-text';
+        text.innerHTML = q.prompt + ` <span class="hint">(${q.tense})</span>`;
+        head.appendChild(idx);
+        head.appendChild(text);
+        card.appendChild(head);
+
+        // Shuffle options per render while keeping answer tracking stable:
+        const optsContainer = document.createElement('div');
+        optsContainer.className = 'options';
+        const optionObjects = q.options.map((opt, originalIdx) => ({ label: opt, originalIdx }));
+        const shuffledOptions = shuffle(optionObjects);
+
+        shuffledOptions.forEach((optObj) => {
+          const opt = document.createElement('label');
+          opt.className = 'opt';
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = `q_${i}`;
+          input.value = optObj.originalIdx;
+
+          if (state.selected[i] === optObj.originalIdx) input.checked = true;
+
+          input.addEventListener('change', () => {
+            state.selected[i] = parseInt(input.value, 10);
+            updateScorePreview();
+          });
+
+          const span = document.createElement('span');
+          span.textContent = optObj.label;
+
+          opt.appendChild(input);
+          opt.appendChild(span);
+          optsContainer.appendChild(opt);
+        });
+
+        card.appendChild(optsContainer);
+
+        const explain = document.createElement('div');
+        explain.className = 'explain';
+        explain.textContent = `Explanation: ${q.explanation}`;
+        if (state.showExplanations) explain.style.display = 'block';
+        card.appendChild(explain);
+
+        // After submission, visually mark correctness
+        if (state.submitted) {
+          const labels = Array.from(optsContainer.querySelectorAll('.opt'));
+          labels.forEach(label => {
+            const input = label.querySelector('input');
+            const chosen = parseInt(input.value, 10);
+            if (chosen === q.answerIndex) {
+              label.classList.add('correct');
+            }
+            if (state.selected[i] !== undefined && chosen === state.selected[i] && chosen !== q.answerIndex) {
+              label.classList.add('incorrect');
+            }
+          });
+        }
+
+        quizEl.appendChild(card);
+      });
+
+      updateScorePreview();
+    }
+
+    function updateScorePreview() {
+      if (state.submitted) {
+        const score = state.questions.reduce((acc, q, i) => {
+          return acc + (state.selected[i] === q.answerIndex ? 1 : 0);
+        }, 0);
+        scoreEl.textContent = `Score: ${score} / ${state.questions.length}`;
+      } else {
+        const answered = Object.keys(state.selected).length;
+        scoreEl.textContent = `Answered: ${answered} / ${state.questions.length}`;
+      }
+    }
+
+    document.getElementById('submit').addEventListener('click', () => {
+      state.submitted = true;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('shuffle').addEventListener('click', () => {
+      state.questions = shuffle(QUESTIONS);
+      state.selected = {};
+      state.submitted = false;
+      render();
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      state.questions = QUESTIONS.slice();
+      state.selected = {};
+      state.submitted = false;
+      state.showExplanations = false;
+      document.getElementById('showExplanations').textContent = 'Show Explanations';
+      render();
+    });
+
+    document.getElementById('showExplanations').addEventListener('click', (e) => {
+      state.showExplanations = !state.showExplanations;
+      e.currentTarget.textContent = state.showExplanations ? 'Hide Explanations' : 'Show Explanations';
+      render();
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
